@@ -1,0 +1,8 @@
+**
+!pom.xml
+!LICENSE
+!scripts/
+scripts/*
+!scripts/install-engine.sh
+!src/
+!src/**

@@ -1,0 +1,13 @@
+services:
+  cache:
+    build: .
+    image: velnacache-server:local
+    ports:
+      - "127.0.0.1:${PORT:-8080}:${PORT:-8080}"
+    environment:
+      PORT: ${PORT:-8080}
+      CACHE_MAX_SIZE: ${CACHE_MAX_SIZE:-1024}
+      CACHE_POLICY: ${CACHE_POLICY:-LRU}
+      CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-0}
+      MAX_REQUEST_SIZE_BYTES: ${MAX_REQUEST_SIZE_BYTES:-1048576}
+      API_KEY: ${API_KEY-}
