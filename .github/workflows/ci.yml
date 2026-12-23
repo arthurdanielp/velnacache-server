@@ -23,6 +23,7 @@ jobs:
   image:
     needs: test
     strategy:
+      fail-fast: false
       matrix:
         include:
           - arch: amd64
@@ -42,7 +43,9 @@ jobs:
       - run: docker save -o "$ARCH.tar" "server:$ARCH"
       - name: Scan OS and Java dependencies
         run: |
-          docker run --rm -v "$PWD:/work:ro" aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 image \
+          docker run --rm -v trivy-cache:/root/.cache/trivy -v "$PWD:/work:ro" aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 image \
+            --scanners vuln --input "/work/$ARCH.tar"
+          docker run --rm -v trivy-cache:/root/.cache/trivy -v "$PWD:/work:ro" aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 image \
             --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --input "/work/$ARCH.tar"
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
